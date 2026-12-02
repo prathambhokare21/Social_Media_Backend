@@ -95,3 +95,28 @@ class UnfollowAPIView(APIView):
             {"message": "User unfollowed successfully"},
             status=status.HTTP_200_OK
         )
+
+
+# test
+from django.db import connection
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+
+@api_view(['GET'])
+def database_check(request):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+            result = cursor.fetchone()
+
+        return Response({
+            "database_engine": connection.vendor,
+            "connected": True,
+            "test_result": result[0]
+        })
+
+    except Exception:
+        return Response({
+            "connected": False,
+            "message": "Database connection failed"
+        }, status=500)
